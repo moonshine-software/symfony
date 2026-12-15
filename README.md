@@ -98,6 +98,10 @@ The engine is chosen by the value of a field's rule: strings and Laravel rule ob
 or passing any other type throws `LogicException`. Errors come back as 422 `{message, errors}`.
 `unique:` and `exists:` need a presence verifier that is not provided: use `UniqueEntity` instead.
 
+## Translations
+
+The interface is translated with the Symfony translator, domain `moonshine`: `en` and `ru` are included.
+
 ## Authentication
 
 Without `symfony/security-bundle` the admin panel is open. With it, MoonShine shows the login page,
