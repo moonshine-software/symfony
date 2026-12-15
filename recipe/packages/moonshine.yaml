@@ -1,0 +1,59 @@
+# MoonShine configuration. Every key is shown with its default value.
+moonshine:
+    # URL prefix of the panel; empty mounts it at the site root
+    # prefix: admin
+    # Plain values only (no %env()%): they are part of the route paths
+    # page_prefix: page
+    # resource_prefix: resource
+    # domain: null
+    # home_route: moonshine.index
+    # home_url: null
+    # use_routes: true
+
+    # namespace: App\MoonShine
+    # title: MoonShine
+    # logo: /vendor/moonshine/logo-app.svg
+    # logo_small: null
+    # favicons: []
+    # layout: MoonShine\Symfony\Layout\AppLayout
+    # palette: MoonShine\ColorManager\Palettes\NeutralPalette
+
+    # locale: null            # null means kernel.default_locale
+    # locale_key: _lang
+    # locales: []             # [en, ru] or { en: English, ru: Russian }
+
+    # disk: public
+    # disk_options: []
+    # allowed_extensions: []
+
+    # auth:
+    #     enabled: true
+    #     use_profile: true
+    #     use_notifications: true
+
+    # escapes:
+    #     label: true
+    #     hint: true
+    #     prefix: true
+    #     suffix: true
+    #     before_render: true
+    #     after_render: true
+    #     value: true
+    #     value_on_apply: true
+
+    # pages:
+    #     dashboard: null
+    #     profile: null
+    #     login: null
+    #     error: null
+
+    # forms:
+    #     login: null
+    #     filters: null
+
+# Taking the prefix from an environment variable:
+# parameters:
+#     env(MOONSHINE_ROUTE_PREFIX): admin
+#
+# moonshine:
+#     prefix: '%env(MOONSHINE_ROUTE_PREFIX)%'

@@ -13,38 +13,28 @@ The purpose of this package is to provide a starting point for integrating MoonS
 
 ## Installation
 
-```shell
-mkdir packages && cd packages && git clone https://github.com/moonshine-software/symfony.git moonshine-symfony
-```
-
-Since the package is not yet published to Packagist, you’ll need to install it via the local `path` repository method:
+The package is not published to Packagist yet, so point Composer at it first:
 
 ```json
 "repositories": [
     {
-        "type": "path",
-        "url": "packages/moonshine-symfony",
-        "options": {
-            "versions": {
-                "moonshine/symfony": "5.x-dev"
-            },
-            "symlink": true
-        }
+        "type": "vcs",
+        "url": "https://github.com/moonshine-software/symfony"
     }
 ]
 ```
 
-Then require the package via Composer:
+For local development use a `path` repository with `"options": {"symlink": true}` instead.
 
 ```shell
 composer require moonshine/symfony:5.x-dev
-```
-
-```shell
 php bin/console moonshine:install
 ```
 
-Make sure the local folder packages/moonshine-symfony contains the package source.
+Symfony Flex enables `MoonShineSymfonyBundle` in `config/bundles.php` automatically.
+`moonshine:install` publishes `config/routes/moonshine.yaml`, links the MoonShine assets
+to `public/vendor/moonshine` and creates `src/MoonShine` with a `Dashboard` page.
+Resources and pages in `App\MoonShine` are registered automatically. Open `/admin`.
 
 ## Contributing
 

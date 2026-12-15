@@ -37,8 +37,7 @@
     },
     "autoload": {
         "psr-4": {
-            "MoonShine\\Symfony\\": "src",
-            "App\\": "src/"
+            "MoonShine\\Symfony\\": "src"
         }
     },
     "config": {
