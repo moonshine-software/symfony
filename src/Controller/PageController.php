@@ -12,7 +12,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final class PageController extends MoonShineController
 {
-    #[Route('/admin/page/{pageUri}', name: 'moonshine.page')]
+    #[Route('/%moonshine.page_prefix%/{pageUri}', name: 'moonshine.page')]
     public function default(CrudRequestContract $crudRequest): Response
     {
         return new Response(
@@ -20,7 +20,7 @@ final class PageController extends MoonShineController
         );
     }
 
-    #[Route('/admin/resource/{resourceUri}/{pageUri}/{resourceItem?}', name: 'moonshine.resource.page')]
+    #[Route('/%moonshine.resource_prefix%/{resourceUri}/{pageUri}/{resourceItem?}', name: 'moonshine.resource.page')]
     public function resource(CrudRequestContract $crudRequest): Response
     {
         return new Response(

@@ -20,20 +20,20 @@
         }
     ],
     "require": {
-        "php": "^8.2",
+        "php": "^8.4",
         "ext-json": "*",
-        "illuminate/filesystem": "^10|^11|^12",
+        "illuminate/filesystem": "^11|^12|^13",
         "lee-to/fast-attributes": "^0.3",
         "symfony/psr-http-message-bridge": "^7.1|^8.0",
         "nyholm/psr7": "^1.8",
-        "moonshine/asset-manager": "4.x-dev",
-        "moonshine/color-manager": "4.x-dev",
-        "moonshine/menu-manager": "4.x-dev",
-        "moonshine/contracts": "4.x-dev",
-        "moonshine/core": "4.x-dev",
-        "moonshine/crud": "4.x-dev",
-        "moonshine/support": "4.x-dev",
-        "moonshine/ui": "4.x-dev"
+        "moonshine/asset-manager": "^5.0",
+        "moonshine/color-manager": "^5.0",
+        "moonshine/menu-manager": "^5.0",
+        "moonshine/contracts": "^5.0",
+        "moonshine/core": "^5.0",
+        "moonshine/crud": "^5.0",
+        "moonshine/support": "^5.0",
+        "moonshine/ui": "^5.0"
     },
     "autoload": {
         "psr-4": {

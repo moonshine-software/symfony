@@ -10,13 +10,17 @@ use MoonShine\Contracts\Core\CrudResourceContract;
 use MoonShine\Contracts\Core\DependencyInjection\CoreContract;
 use MoonShine\Contracts\Core\DependencyInjection\CrudRequestContract;
 use MoonShine\Contracts\Core\PageContract;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 final class CrudRequest implements CrudRequestContract
 {
-    public function __construct(private CoreContract $core) {
+    use ReadsRouteParams;
 
-    }
+    public function __construct(
+        private CoreContract $core,
+        private RequestStack $requestStack,
+    ) {}
 
     public function getResource(): ?CrudResourceContract
     {
@@ -31,17 +35,7 @@ final class CrudRequest implements CrudRequestContract
 
     public function getResourceUri(): ?string
     {
-        $parts = explode('/', trim($this->core->getRequest()->getPath(), '/'));
-
-        if(count($parts) < 2) {
-            return null;
-        }
-
-        if(in_array($parts[1], ['component', 'reactive', 'method'], true)) {
-            return $parts[3] ?? null;
-        }
-
-        return $parts[2] ?? null;
+        return $this->routeParam('resourceUri');
     }
 
     public function hasResource(): bool
@@ -79,34 +73,14 @@ final class CrudRequest implements CrudRequestContract
 
     public function getPageUri(): ?string
     {
-        $parts = explode('/', trim($this->core->getRequest()->getPath(), '/'));
-
-        if(count($parts) < 2) {
-            return null;
-        }
-
-        if($parts[1] === 'page') {
-            return $parts[2] ?? null;
-        }
-
-        if(in_array($parts[1], ['component', 'reactive', 'method'], true)) {
-            return $parts[2] ?? null;
-        }
-
-        return $parts[3] ?? null;
+        return $this->routeParam('pageUri');
     }
 
     public function getItemID(): int|string|null
     {
-        $id = $this->core->getRequest()->get('resourceItem');
+        $id = $this->routeParam('resourceItem') ?? $this->core->getRequest()->get('resourceItem');
 
-        if($id !== null) {
-            return $id;
-        }
-
-        $parts = explode('/', trim($this->core->getRequest()->getPath(), '/'));
-
-        return $parts[4] ?? null;
+        return \is_int($id) || (\is_string($id) && $id !== '') ? $id : null;
     }
 
     public function getComponentName(): string
@@ -132,10 +106,12 @@ final class CrudRequest implements CrudRequestContract
         return ! \is_null($fragment);
     }
 
-    // TODO
     public function isMoonShineRequest(): bool
     {
-        return true;
+        return str_starts_with(
+            (string) $this->requestStack->getCurrentRequest()?->attributes->get('_route'),
+            'moonshine.',
+        );
     }
 
     public function getParentResourceId(): ?string

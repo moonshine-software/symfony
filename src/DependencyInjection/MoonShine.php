@@ -9,28 +9,42 @@ use MoonShine\Contracts\Core\PageContract;
 use MoonShine\Contracts\Core\ResourceContract;
 use MoonShine\Core\Core;
 use MoonShine\Core\Storage\FileStorage;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Contracts\Service\ResetInterface;
 
 final class MoonShine extends Core implements ResetInterface
 {
     public function runningUnitTests(): bool
     {
-        return false;
+        return $this->environment() === 'test';
     }
 
+    /** A request in the stack means a web context even under the CLI SAPI (functional tests, sub-requests) */
     public function runningInConsole(): bool
     {
-        return false;
+        if (! $this->container instanceof ContainerInterface) {
+            return false;
+        }
+
+        return \in_array(\PHP_SAPI, ['cli', 'phpdbg'], true)
+            && $this->container->get('request_stack')->getCurrentRequest() === null;
     }
 
     public function isLocal(): bool
     {
-        return false;
+        return \in_array($this->environment(), ['dev', 'local'], true);
     }
 
     public function isProduction(): bool
     {
-        return false;
+        return $this->container instanceof ContainerInterface && ! $this->container->getParameter('kernel.debug');
+    }
+
+    private function environment(): ?string
+    {
+        return $this->container instanceof ContainerInterface
+            ? $this->container->getParameter('kernel.environment')
+            : null;
     }
 
     public function getContainer(?string $id = null, mixed $default = null, ...$parameters): mixed

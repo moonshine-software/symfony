@@ -12,11 +12,15 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[AsController]
-#[Route('/admin/component/{pageUri}/{resourceUri?}', name: 'moonshine.component')]
+#[Route('/component/{pageUri}/{resourceUri?}', name: 'moonshine.component')]
 final class ComponentController extends MoonShineController
 {
     public function __invoke(CrudRequestContract $crudRequest, RequestContract $request): Response
     {
+        if ($denied = $this->authorizeResourcePage($crudRequest)) {
+            return $denied;
+        }
+
         $page = $crudRequest->getPage();
 
         $component = $page->getComponents()->findByName(

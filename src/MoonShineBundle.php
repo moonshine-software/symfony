@@ -171,6 +171,8 @@ final class MoonShineBundle extends AbstractBundle
             ->register(CoreContract::class, MoonShine::class)
             ->addArgument(new Reference('service_container'))
             ->addTag('moonshine.core')
+            // Resources and pages keep the current item between requests otherwise
+            ->addTag('kernel.reset', ['method' => 'flushState'])
             ->setPublic(true)
             ->setAutowired(true);
 
@@ -205,6 +207,7 @@ final class MoonShineBundle extends AbstractBundle
 
         $builder
             ->register(IndexPageContract::class, IndexPage::class)
+            ->setPublic(true)
             ->setAutowired(true);
 
         $builder
@@ -214,6 +217,7 @@ final class MoonShineBundle extends AbstractBundle
 
         $builder
             ->register(DetailPageContract::class, DetailPage::class)
+            ->setPublic(true)
             ->setAutowired(true);
 
         $builder
@@ -223,6 +227,7 @@ final class MoonShineBundle extends AbstractBundle
 
         $builder
             ->register(FormPageContract::class, FormPage::class)
+            ->setPublic(true)
             ->setAutowired(true);
 
         $builder
@@ -299,7 +304,7 @@ final class MoonShineBundle extends AbstractBundle
 
         $builder
             ->register(OptimizerCollectionContract::class, OptimizerCollection::class)
-            ->addArgument('/var/cache')
+            ->addArgument('%kernel.cache_dir%/moonshine/optimizer.php')
             ->addTag('moonshine.optimizer')
             ->setAutowired(true);
 

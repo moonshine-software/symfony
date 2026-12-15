@@ -6,8 +6,9 @@ The purpose of this package is to provide a starting point for integrating MoonS
 
 ## Requirements
 
-- PHP **8.2+**
-- Symfony **7.1+**
+- PHP **8.4+**
+- Symfony **7.4+**
+- MoonShine **5.x**
 - Composer 2.5+
 
 ## Installation
@@ -25,7 +26,7 @@ Since the package is not yet published to Packagist, you’ll need to install it
         "url": "packages/moonshine-symfony",
         "options": {
             "versions": {
-                "moonshine/symfony": "4.x-dev"
+                "moonshine/symfony": "5.x-dev"
             },
             "symlink": true
         }
@@ -36,7 +37,7 @@ Since the package is not yet published to Packagist, you’ll need to install it
 Then require the package via Composer:
 
 ```shell
-composer require moonshine/symfony:4.x-dev
+composer require moonshine/symfony:5.x-dev
 ```
 
 ```shell

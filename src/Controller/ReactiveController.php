@@ -17,11 +17,15 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[AsController]
-#[Route('/admin/reactive/{pageUri}/{resourceUri?}/{resourceItem?}', name: 'moonshine.reactive')]
+#[Route('/reactive/{pageUri}/{resourceUri?}/{resourceItem?}', name: 'moonshine.reactive')]
 final class ReactiveController extends MoonShineController
 {
     public function __invoke(CrudRequestContract $crudRequest, RequestContract $request): Response
     {
+        if ($denied = $this->authorizeResourcePage($crudRequest)) {
+            return $denied;
+        }
+
         $page = $crudRequest->getPage();
 
         /** @var ?FormBuilderContract $form */

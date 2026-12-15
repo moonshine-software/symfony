@@ -33,6 +33,11 @@ final class Translator implements TranslatorContract
         return $this->translator->trans($key, $replace, 'moonshine', locale: $locale);
     }
 
+    public function getString(string $key, array $replace = [], ?string $locale = null): string
+    {
+        return (string) $this->get($key, $replace, $locale);
+    }
+
     public function getLocale(): string
     {
         return $this->translator->getLocale();
