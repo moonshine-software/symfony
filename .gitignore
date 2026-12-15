@@ -6,7 +6,7 @@ composer.lock
 .php-cs-fixer.cache
 app
 reports
-phpunit.xml.dist
+phpunit.xml
 .env
 .phpunit.cache
 .DS_Store

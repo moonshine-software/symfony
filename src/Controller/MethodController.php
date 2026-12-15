@@ -20,7 +20,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Throwable;
 
 #[AsController]
-#[Route('/admin/method/{pageUri}/{resourceUri?}', name: 'moonshine.method')]
+#[Route('/method/{pageUri}/{resourceUri?}', name: 'moonshine.method')]
 final class MethodController extends MoonShineController
 {
     public function __invoke(CrudRequestContract $crudRequest, RequestContract $request): Response

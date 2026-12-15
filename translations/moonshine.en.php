@@ -2,6 +2,7 @@
 
 return [
     'ui' => [
+        'home' => 'Home',
         'profile' => 'Profile',
         'dashboard' => 'Dashboard',
         'add' => 'Add',
@@ -78,15 +79,15 @@ return [
                 'extension_not_supported' => 'File extension not supported',
             ],
         ],
-        'choices' => [
+        'select' => [
             'no_results' => 'No results found',
-            'no_choices' => 'No choices to choose from',
-            'item_select' => 'Press to select',
+            'no_options' => 'No options to choose from',
+            'add_item' => 'Press Enter to add :value',
             'unique_item' => 'Only unique values can be added',
             'custom_add_item' => 'Only values matching specific conditions can be added',
-            'add_item' => 'Press Enter to add ":value"',
             'max_item' => 'Only :count values can be added',
             'remove_item' => 'Remove item',
+            'clear_all' => 'Clear all',
         ],
     ],
     'auth' => [

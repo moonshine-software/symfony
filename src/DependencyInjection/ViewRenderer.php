@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MoonShine\Symfony\DependencyInjection;
 
+use Composer\InstalledVersions;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Support\Renderable;
@@ -16,7 +17,9 @@ use Illuminate\View\Engines\EngineResolver;
 use Illuminate\View\Factory;
 use Illuminate\View\FileViewFinder;
 use Illuminate\View\View;
+use MoonShine\Contracts\Core\DependencyInjection\ConfiguratorContract;
 use MoonShine\Contracts\Core\DependencyInjection\ViewRendererContract;
+use MoonShine\Symfony\Security\Csrf;
 use Symfony\Component\DependencyInjection\Container as SymfonyContainer;
 
 final class ViewRenderer implements ViewRendererContract
@@ -26,12 +29,13 @@ final class ViewRenderer implements ViewRendererContract
     public function render(string $view, array $data = []): Renderable
     {
         $projectDir = $this->container->get('kernel')?->getProjectDir();
-        $root = __DIR__ . '/../../vendor/moonshine/ui';
+        $root = InstalledVersions::getInstallPath('moonshine/ui');
 
         $path = $root . '/resources/views';
         $pathAnonymous = $root . '/resources/views/components';
 
-        $cache = $projectDir . '/var/cache';
+        $config = $this->container->get(ConfiguratorContract::class);
+        $cache = $config->get('view.compiled');
 
         $compiler = new BladeCompiler(
             files: new Filesystem(),
@@ -42,7 +46,10 @@ final class ViewRenderer implements ViewRendererContract
         $compiler->anonymousComponentNamespace($pathAnonymous, 'moonshine');
 
 
-        $compiler->directive('csrf', fn() => '');
+        $compiler->directive(
+            'csrf',
+            static fn (): string => '<input type="hidden" name="_token" value="<?php echo e($__env->shared(\'csrf_token\', \'\')); ?>">'
+        );
         $compiler->directive(
             'defineEvent',
             static fn ($e): string => "<?php echo MoonShine\Support\AlpineJs::eventBlade($e); ?>"
@@ -72,11 +79,13 @@ final class ViewRenderer implements ViewRendererContract
             events: new Dispatcher(),
         );
 
+        $factory->share('csrf_token', $this->container->get(Csrf::class)->token());
+
         $factory = $factory->addNamespace('moonshine', $path);
         $factory = $factory->addNamespace('moonshine', $pathAnonymous);
         $factory = $factory->addNamespace(
             '__components',
-            $projectDir . '/var/cache/compiled'
+            $cache
         );
 
         Container::getInstance()->bind(\Illuminate\Contracts\View\Factory::class, fn () => $factory);
@@ -96,7 +105,7 @@ final class ViewRenderer implements ViewRendererContract
             });
         });
         Container::getInstance()->bind('view', View::class);
-        Container::getInstance()->bind('config', Configurator::class);
+        Container::getInstance()->instance('config', $config);
         Container::getInstance()->bind(Application::class, fn () => new class {
             public function getNamespace(): string
             {

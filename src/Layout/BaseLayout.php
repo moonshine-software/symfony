@@ -23,6 +23,9 @@ use MoonShine\Symfony\DependencyInjection\MoonShine;
 use MoonShine\Contracts\UI\ComponentContract;
 use MoonShine\UI\Components\Breadcrumbs;
 use MoonShine\UI\Components\Components;
+use MoonShine\Symfony\Components\Profile;
+use MoonShine\Symfony\Security\Auth;
+use MoonShine\Symfony\Security\Csrf;
 use MoonShine\UI\Components\Layout\Assets;
 use MoonShine\UI\Components\Layout\Favicon;
 use MoonShine\UI\Components\Layout\Head;
@@ -49,7 +52,7 @@ abstract class BaseLayout extends AbstractLayout
         return Head::make([
             Meta::make()->customAttributes([
                 'name' => 'csrf-token',
-                'content' => '',
+                'content' => $this->getCore()->getContainer(Csrf::class)->token(),
             ]),
             $this->getFaviconComponent()->bodyColor($this->getColorManager()->get('body')),
 
@@ -72,7 +75,9 @@ abstract class BaseLayout extends AbstractLayout
 
     protected function getProfileComponent(bool $sidebar = false): Fragment
     {
-        return Fragment::make();
+        $user = $this->getCore()->getContainer(Auth::class)->getUser();
+
+        return Fragment::make($user === null ? [] : [Profile::make($user)]);
     }
 
     /**

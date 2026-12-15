@@ -1,0 +1,82 @@
+name: tests
+
+on:
+  push:
+    branches: ['5.x']
+  pull_request:
+
+jobs:
+  tests:
+    name: PHP ${{ matrix.php }}, Symfony ${{ matrix.symfony }}, ${{ matrix.database }}
+    runs-on: ubuntu-24.04
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: '8.4', symfony: '7.4.*', database: sqlite }
+          - { php: '8.5', symfony: '8.*', database: sqlite }
+          - { php: '8.4', symfony: '8.*', database: pgsql }
+          - { php: '8.5', symfony: '7.4.*', database: pgsql }
+          - { php: '8.4', symfony: '8.*', database: mysql }
+          - { php: '8.5', symfony: '7.4.*', database: mysql }
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: moonshine_tests
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: moonshine_tests
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: intl, mbstring, pdo_mysql, pdo_pgsql, pdo_sqlite
+          tools: composer:v2
+          coverage: none
+
+      - name: Pin the Symfony line
+        run: |
+          composer require --no-update --no-interaction \
+            "symfony/property-access:${{ matrix.symfony }}" \
+            "symfony/security-csrf:${{ matrix.symfony }}"
+          composer require --dev --no-update --no-interaction \
+            "symfony/browser-kit:${{ matrix.symfony }}" \
+            "symfony/framework-bundle:${{ matrix.symfony }}" \
+            "symfony/security-bundle:${{ matrix.symfony }}" \
+            "symfony/validator:${{ matrix.symfony }}"
+
+      - name: Install dependencies
+        run: composer update --no-interaction --prefer-dist
+
+      - name: Run tests
+        env:
+          # an empty value keeps the SQLite database of the test kernel
+          TEST_DATABASE_URL: >-
+            ${{ matrix.database == 'pgsql' && 'postgresql://postgres:postgres@127.0.0.1:5432/moonshine_tests?serverVersion=18&charset=utf8'
+            || matrix.database == 'mysql' && 'mysql://root:root@127.0.0.1:3306/moonshine_tests?serverVersion=8.4&charset=utf8mb4'
+            || '' }}
+        run: vendor/bin/phpunit
