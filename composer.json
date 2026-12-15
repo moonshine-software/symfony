@@ -50,5 +50,8 @@
         }
     },
     "minimum-stability": "dev",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "suggest": {
+        "symfony/security-bundle": "Login page, user profile and logout in the admin panel"
+    }
 }

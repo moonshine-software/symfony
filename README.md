@@ -36,6 +36,40 @@ Symfony Flex enables `MoonShineSymfonyBundle` in `config/bundles.php` automatica
 to `public/vendor/moonshine` and creates `src/MoonShine` with a `Dashboard` page.
 Resources and pages in `App\MoonShine` are registered automatically. Open `/admin`.
 
+## Authentication
+
+Without `symfony/security-bundle` the admin panel is open. With it, MoonShine shows the login page,
+the user profile and the logout button. Configure a firewall for `/admin` with any user provider:
+
+```yaml
+# config/packages/security.yaml
+security:
+    firewalls:
+        moonshine:
+            pattern: ^/admin
+            provider: your_user_provider
+            form_login:
+                login_path: moonshine.login
+                check_path: moonshine.authenticate
+                username_parameter: username
+                password_parameter: password
+                enable_csrf: true
+                csrf_parameter: _token
+                csrf_token_id: moonshine
+                default_target_path: moonshine.index
+            logout:
+                path: moonshine.logout
+                target: moonshine.login
+    access_control:
+        - { path: ^/admin/login, roles: PUBLIC_ACCESS }
+        - { path: ^/admin, roles: ROLE_ADMIN }
+```
+
+## CSRF
+
+Requests to `moonshine.*` routes are checked with `symfony/security-csrf` (token id `moonshine`).
+Forms send the `_token` field, async requests send the `X-XSRF-TOKEN` header from the `XSRF-TOKEN` cookie.
+
 ## Contributing
 
 We welcome contributions from the community! If you’re interested in improving this integration, feel free to open issues, submit PRs, or suggest improvements.
