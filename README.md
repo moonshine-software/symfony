@@ -112,6 +112,15 @@ security:
 Requests to `moonshine.*` routes are checked with `symfony/security-csrf` (token id `moonshine`).
 Forms send the `_token` field, async requests send the `X-XSRF-TOKEN` header from the `XSRF-TOKEN` cookie.
 
+## Tests
+
+Functional tests boot a small Symfony kernel with SecurityBundle, DoctrineBundle and SQLite:
+
+```shell
+composer install
+composer test
+```
+
 ## Contributing
 
 We welcome contributions from the community! If you’re interested in improving this integration, feel free to open issues, submit PRs, or suggest improvements.
