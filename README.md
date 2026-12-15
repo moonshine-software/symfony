@@ -76,7 +76,27 @@ final class ArticleResource extends DoctrineResource
 The list supports pagination, sorting, search, filters and query tags; forms create, update
 and delete entities. Values are written through setters (Symfony PropertyAccess) or directly
 to mapped properties and cast by the Doctrine field type. `modifyQueryBuilder()` receives the
-`QueryBuilder` with the `e` alias. Not supported yet: relation fields and validation.
+`QueryBuilder` with the `e` alias. Not supported yet: relation fields.
+
+## Validation
+
+Rules come from `rules()` of the form page, exactly as in MoonShine for Laravel:
+
+```php
+protected function rules(DataWrapperContract $item): array
+{
+    return [
+        'subject' => 'required|string|min:3|max:255',   // Laravel rules
+        'status' => new Choice(choices: ['new', 'open']), // Symfony constraint
+    ];
+}
+```
+
+The engine is chosen by the value of a field's rule: strings and Laravel rule objects go to
+`illuminate/validation` (`composer require illuminate/validation`), `Constraint` objects go to
+`symfony/validator`. Different fields may use different engines; mixing both kinds in one field
+or passing any other type throws `LogicException`. Errors come back as 422 `{message, errors}`.
+`unique:` and `exists:` need a presence verifier that is not provided: use `UniqueEntity` instead.
 
 ## Authentication
 
