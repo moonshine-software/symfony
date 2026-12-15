@@ -9,8 +9,8 @@
     "homepage": "https://moonshine-laravel.com",
     "license": "MIT",
     "support": {
-        "issues": "https://github.com/moonshine-software/moonshine/symfony/issues",
-        "source": "https://github.com/moonshine-software/moonshine/symfony"
+        "issues": "https://github.com/moonshine-software/symfony/issues",
+        "source": "https://github.com/moonshine-software/symfony"
     },
     "authors": [
         {
@@ -57,6 +57,7 @@
         "symfony/security-bundle": "Login page, user profile and logout in the admin panel",
         "doctrine/doctrine-bundle": "DoctrineResource: CRUD over Doctrine ORM entities",
         "illuminate/validation": "Laravel style string rules in rules() of form pages",
+        "moonshine/ru": "Russian translations in Laravel lang layout, picked up automatically (see the lang_paths option)",
         "symfony/validator": "Symfony constraints in rules() of form pages"
     },
     "require-dev": {
