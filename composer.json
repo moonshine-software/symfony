@@ -34,7 +34,9 @@
         "moonshine/crud": "^5.0",
         "moonshine/support": "^5.0",
         "moonshine/ui": "^5.0",
-        "symfony/security-csrf": "^7.4|^8.1"
+        "symfony/security-csrf": "^7.4|^8.1",
+        "illuminate/pagination": "^11|^12|^13",
+        "symfony/property-access": "^7.4|^8.1"
     },
     "autoload": {
         "psr-4": {
@@ -52,6 +54,7 @@
     "minimum-stability": "dev",
     "prefer-stable": true,
     "suggest": {
-        "symfony/security-bundle": "Login page, user profile and logout in the admin panel"
+        "symfony/security-bundle": "Login page, user profile and logout in the admin panel",
+        "doctrine/doctrine-bundle": "DoctrineResource: CRUD over Doctrine ORM entities"
     }
 }

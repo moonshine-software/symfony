@@ -36,6 +36,48 @@ Symfony Flex enables `MoonShineSymfonyBundle` in `config/bundles.php` automatica
 to `public/vendor/moonshine` and creates `src/MoonShine` with a `Dashboard` page.
 Resources and pages in `App\MoonShine` are registered automatically. Open `/admin`.
 
+## Doctrine resources
+
+Install `doctrine/doctrine-bundle` and extend `DoctrineResource`:
+
+```php
+use App\Entity\Article;
+use MoonShine\Symfony\Resources\DoctrineResource;
+use MoonShine\UI\Fields\ID;
+use MoonShine\UI\Fields\Text;
+
+/** @extends DoctrineResource<Article> */
+final class ArticleResource extends DoctrineResource
+{
+    protected string $entity = Article::class;
+
+    protected function indexFields(): iterable
+    {
+        return [ID::make()->sortable(), Text::make('Subject', 'subject')->sortable()];
+    }
+
+    protected function formFields(): iterable
+    {
+        return $this->indexFields();
+    }
+
+    protected function detailFields(): iterable
+    {
+        return $this->indexFields();
+    }
+
+    protected function search(): array
+    {
+        return ['id', 'subject'];
+    }
+}
+```
+
+The list supports pagination, sorting, search, filters and query tags; forms create, update
+and delete entities. Values are written through setters (Symfony PropertyAccess) or directly
+to mapped properties and cast by the Doctrine field type. `modifyQueryBuilder()` receives the
+`QueryBuilder` with the `e` alias. Not supported yet: relation fields and validation.
+
 ## Authentication
 
 Without `symfony/security-bundle` the admin panel is open. With it, MoonShine shows the login page,

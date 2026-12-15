@@ -4,44 +4,52 @@ declare(strict_types=1);
 
 namespace MoonShine\Symfony\TypeCast;
 
+use Doctrine\ORM\EntityManagerInterface;
+use Illuminate\Contracts\Pagination\Paginator;
 use MoonShine\Contracts\Core\Paginator\PaginatorContract;
 use MoonShine\Contracts\Core\TypeCasts\DataCasterContract;
+use MoonShine\Contracts\Core\TypeCasts\DataWrapperContract;
+use MoonShine\Core\TypeCasts\MixedDataWrapper;
+use MoonShine\Crud\TypeCasts\PaginatorCaster;
 
 /**
- * @template  T of object
+ * @template T of object
  *
  * @implements DataCasterContract<T>
  */
 final readonly class DoctrineCaster implements DataCasterContract
 {
     public function __construct(
-        /** @var class-string<T> $class */
+        /** @var class-string<T> */
         private string $class,
-    ) {}
+        private EntityManagerInterface $entityManager,
+    ) {
+    }
 
-    /** @return class-string<T> $class */
+    /** @return class-string<T> */
     public function getClass(): string
     {
         return $this->class;
     }
 
-    /**
-     * @return DoctrineDataWrapper<T>
-     */
-    public function cast(mixed $data): DoctrineDataWrapper
+    public function cast(mixed $data): DataWrapperContract
     {
-        /** @var T $item */
-        if(\is_array($data)) {
-            $data = new ($this->getClass())(...$data);
+        $metadata = $this->entityManager->getClassMetadata($this->class);
+
+        // MoonShine casts raw arrays too, e.g. filter values
+        if (\is_array($data)) {
+            return new MixedDataWrapper($data, $data[$metadata->getSingleIdentifierFieldName()] ?? null);
         }
 
-        /** @var DoctrineDataWrapper<T> */
-        /** @noRector */
-        return new DoctrineDataWrapper($data);
+        return new DoctrineDataWrapper($data, $metadata, $this->entityManager);
     }
 
     public function paginatorCast(mixed $data): ?PaginatorContract
     {
-        return null;
+        if (! $data instanceof Paginator) {
+            return null;
+        }
+
+        return (new PaginatorCaster($data->toArray(), $data->items(), $data->getPageName()))->cast();
     }
 }
